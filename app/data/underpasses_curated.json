@@ -1,0 +1,185 @@
+{
+  "_note": "Hand-curated underpasses with flood history. Coordinates here are the original APPROXIMATE ones; scripts/fetch_underpasses.py replaces them with OSM coordinates in underpasses.json. Edit this file, not underpasses.json.",
+  "underpasses": [
+    {
+      "id": "kr-circle",
+      "name": "KR Circle underpass",
+      "lat": 12.977,
+      "lon": 77.5866,
+      "type": "road",
+      "sensitivity": "severe",
+      "known_for": "May 2023 drowning; closed by police in heavy rain"
+    },
+    {
+      "id": "okalipuram",
+      "name": "Okalipuram underpass",
+      "lat": 12.9817,
+      "lon": 77.5638,
+      "type": "road",
+      "sensitivity": "severe",
+      "known_for": "Repeatedly submerged; incomplete drain link"
+    },
+    {
+      "id": "panathur-rub",
+      "name": "Panathur railway underbridge",
+      "lat": 12.939,
+      "lon": 77.6977,
+      "type": "railway",
+      "sensitivity": "severe",
+      "known_for": "Floods despite widening; low-lying"
+    },
+    {
+      "id": "kadubeesanahalli",
+      "name": "Kadubeesanahalli underpass (ORR)",
+      "lat": 12.9365,
+      "lon": 77.693,
+      "type": "road",
+      "sensitivity": "severe",
+      "known_for": "Waterlogging advisories from traffic police"
+    },
+    {
+      "id": "madiwala-ayyappa",
+      "name": "Madiwala Ayyappa Temple underpass",
+      "lat": 12.9226,
+      "lon": 77.6185,
+      "type": "road",
+      "sensitivity": "severe",
+      "known_for": "Submerged for hours in heavy rain"
+    },
+    {
+      "id": "lingarajapuram-rub",
+      "name": "Lingarajapuram railway underbridge",
+      "lat": 13.0123,
+      "lon": 77.6242,
+      "type": "railway",
+      "sensitivity": "severe",
+      "known_for": "Notorious flood-prone RUB"
+    },
+    {
+      "id": "kodigehalli-rub",
+      "name": "Kodigehalli railway underpass",
+      "lat": 13.0596,
+      "lon": 77.585,
+      "type": "railway",
+      "sensitivity": "severe",
+      "known_for": "Car submerged; people rescued from roof"
+    },
+    {
+      "id": "hal-marathahalli",
+      "name": "HAL-Marathahalli underpass",
+      "lat": 12.9563,
+      "lon": 77.701,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Cars stuck during heavy rain"
+    },
+    {
+      "id": "vijnanapura-rub",
+      "name": "Vijnanapura railway underpass (near Beniganahalli metro)",
+      "lat": 12.995,
+      "lon": 77.664,
+      "type": "railway",
+      "sensitivity": "moderate",
+      "known_for": "Traffic diverted during waterlogging"
+    },
+    {
+      "id": "shivananda-circle",
+      "name": "Shivananda Circle underpass",
+      "lat": 12.9883,
+      "lon": 77.5822,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Closed during flooding"
+    },
+    {
+      "id": "nehru-circle",
+      "name": "Nehru Circle underpass (Seshadripuram)",
+      "lat": 12.9915,
+      "lon": 77.5765,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Closed during flooding"
+    },
+    {
+      "id": "kino-theatre",
+      "name": "Kino Theatre underpass (Seshadripuram)",
+      "lat": 12.989,
+      "lon": 77.573,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "On KSNDMC flood-prone list"
+    },
+    {
+      "id": "cantonment-rub",
+      "name": "Cantonment railway underpass (Jayamahal)",
+      "lat": 12.994,
+      "lon": 77.598,
+      "type": "railway",
+      "sensitivity": "moderate",
+      "known_for": "Fills up in heavy rain"
+    },
+    {
+      "id": "cox-town-rub",
+      "name": "Cox Town railway underpass",
+      "lat": 12.9985,
+      "lon": 77.62,
+      "type": "railway",
+      "sensitivity": "moderate",
+      "known_for": "Fills up in heavy rain"
+    },
+    {
+      "id": "nayandahalli",
+      "name": "Nayandahalli junction underpass (Mysore Road)",
+      "lat": 12.9455,
+      "lon": 77.5289,
+      "type": "road",
+      "sensitivity": "severe",
+      "known_for": "BBMP severely vulnerable list"
+    },
+    {
+      "id": "anand-nagar",
+      "name": "Anand Nagar underpass (Ballari Road)",
+      "lat": 13.039,
+      "lon": 77.59,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Under annual maintenance contract after 2023 audit"
+    },
+    {
+      "id": "rmv-layout",
+      "name": "RMV Layout underpass",
+      "lat": 13.025,
+      "lon": 77.577,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Under annual maintenance contract after 2023 audit"
+    },
+    {
+      "id": "yelahanka-rub",
+      "name": "Yelahanka railway underpass",
+      "lat": 13.1,
+      "lon": 77.596,
+      "type": "railway",
+      "sensitivity": "moderate",
+      "known_for": "Under annual maintenance contract after 2023 audit"
+    },
+    {
+      "id": "sadananda-nagar",
+      "name": "Sadananda Nagar underpass (near Byappanahalli)",
+      "lat": 12.994,
+      "lon": 77.66,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "6-8 ft of water reported after rains"
+    },
+    {
+      "id": "hebbal",
+      "name": "Hebbal underpass",
+      "lat": 13.0358,
+      "lon": 77.597,
+      "type": "road",
+      "sensitivity": "moderate",
+      "known_for": "Notorious for filling up"
+    }
+  ]
+}

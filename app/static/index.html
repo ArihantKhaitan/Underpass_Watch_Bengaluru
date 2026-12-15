@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underpass Watch · Bengaluru</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<style>
+  :root { --green:#1f9d55; --amber:#e0a100; --red:#d64545; --ink:#1c1f24; --muted:#6b7280; --line:#e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); display:flex; flex-direction:column; }
+  header { padding:8px 12px; display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; }
+  #meta { color:var(--muted); font-size:12px; }
+  .controls { display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; font-size:13px; margin-left:auto; }
+  .controls input[type=search] { padding:6px 8px; border:1px solid #d1d5db; border-radius:6px; min-width:180px; font-size:14px; }
+  .controls select, .controls button { padding:5px 8px; border:1px solid #d1d5db; border-radius:6px; background:#fff; font-size:13px; cursor:pointer; }
+  .controls label { white-space:nowrap; cursor:pointer; }
+  .filters { display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
+  #banner { display:none; background:#fff4d6; color:#7a5200; padding:6px 16px; font-size:13px; }
+  main { display:flex; flex:1; min-height:0; }
+  #map { flex:1; }
+  aside { width:340px; overflow-y:auto; border-left:1px solid var(--line); background:#fff; }
+  #sheet-handle { display:none; }
+  #count { padding:8px 14px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); }
+  .row { padding:10px 14px; border-bottom:1px solid #f0f0f0; cursor:pointer; }
+  .row:hover { background:#fafafa; }
+  .row b { font-size:14px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; color:#fff; font-size:12px; margin-right:6px; text-transform:uppercase; }
+  .green{background:var(--green)} .amber{background:var(--amber)} .red{background:var(--red)}
+  .small { color:var(--muted); font-size:12px; margin-top:3px; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .btns button, .btns a { padding:6px 10px; border:1px solid #d1d5db; background:#fff; border-radius:6px; cursor:pointer; font-size:13px; color:var(--ink); text-decoration:none; }
+  .star { border:none; background:none; cursor:pointer; font-size:18px; line-height:1; padding:0 4px; color:#c0c4cc; }
+  .star.on { color:#f5a623; }
+  ul.hist { margin:2px 0 0; padding-left:16px; }
+  .legend { background:#fff; padding:8px 10px; border-radius:6px; font-size:12px; line-height:1.6; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+  .dot { width:16px; height:16px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 2px rgba(0,0,0,.5); }
+  .dot.red { width:22px; height:22px; }
+  .cluster { border-radius:50%; color:#fff; font-weight:600; font-size:13px; display:flex; align-items:center; justify-content:center; border:3px solid rgba(255,255,255,.85); box-shadow:0 0 3px rgba(0,0,0,.4); }
+  .leaflet-popup-content { margin:10px 12px; min-width:230px; }
+  @media (max-width: 760px) {
+    header h1 { font-size:16px; }
+    .controls { margin-left:0; width:100%; }
+    .controls input[type=search] { flex:1 1 100%; min-width:0; }
+    .filters { flex-wrap:nowrap; overflow-x:auto; width:100%; scrollbar-width:none; }
+    .leaflet-bottom.leaflet-left { bottom:58px; }
+    main { position:relative; }
+    aside { position:absolute; left:0; right:0; bottom:0; width:100%; height:38vh; z-index:1000;
+            border-left:none; border-top:1px solid var(--line); border-radius:14px 14px 0 0;
+            box-shadow:0 -2px 10px rgba(0,0,0,.15); transition:height .2s; }
+    aside.collapsed { height:56px; overflow:hidden; }
+    aside.expanded { height:80vh; }
+    #sheet-handle { display:block; position:sticky; top:0; background:#fff; padding:6px 0 0; text-align:center; cursor:pointer; z-index:1; }
+    #sheet-handle::before { content:""; display:block; width:40px; height:5px; border-radius:3px; background:#cfd3d9; margin:0 auto 4px; }
+    #count { position:sticky; top:15px; background:#fff; text-align:center; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Underpass Watch · Bengaluru</h1><span id="meta">Loading…</span>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search underpass…" aria-label="Search underpasses by name">
+    <div class="filters">
+    <label><input type="checkbox" id="f-alert"> Red/amber only</label>
+    <select id="f-type" aria-label="Underpass type">
+      <option value="">All types</option><option value="road">Road</option><option value="railway">Railway</option>
+    </select>
+    <label><input type="checkbox" id="f-hist"> Has flood history</label>
+    <label><input type="checkbox" id="f-star"> ★ Starred</label>
+    <button id="near" type="button">📍 Near me</button>
+    </div>
+  </div>
+</header>
+<div id="banner"></div>
+<main>
+  <div id="map"></div>
+  <aside id="list" class="collapsed"><div id="sheet-handle" role="button" aria-label="Show or hide list"></div><div id="count"></div><div id="rows"></div></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script>
+const COLORS = { green:'#1f9d55', amber:'#e0a100', red:'#d64545' };
+const ORDER = { red:0, amber:1, green:2 };
+const map = L.map('map').setView([12.98, 77.61], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+const legend = L.control({ position:'bottomleft' });
+legend.onAdd = () => { const d = L.DomUtil.create('div','legend');
+  d.innerHTML = '<span class="pill red">red</span>avoid<br><span class="pill amber">amber</span>caution<br><span class="pill green">green</span>no rain signal<br><span class="small">Not an official warning</span>'; return d; };
+legend.addTo(map);
+
+// A cluster shows the WORST level inside it, so a red underpass is never hidden in a green bubble.
+const cluster = L.markerClusterGroup({
+  disableClusteringAtZoom: 15, maxClusterRadius: 45, showCoverageOnHover: false,
+  iconCreateFunction: c => {
+    const kids = c.getAllChildMarkers();
+    const worst = kids.reduce((w, m) => ORDER[m.options.level] < ORDER[w] ? m.options.level : w, 'green');
+    const n = kids.length, size = n < 10 ? 32 : n < 50 ? 38 : 44;
+    return L.divIcon({ html: `<div class="cluster" style="width:${size}px;height:${size}px;background:${COLORS[worst]}">${n}</div>`,
+                       className: '', iconSize: [size, size] });
+  }
+}).addTo(map);
+
+const markers = {};
+let DATA = [], me = null, meMarker = null;
+const WATCH_KEY = 'uw-watch', LEVELS_KEY = 'uw-levels';
+const watch = new Set(JSON.parse(localStorage.getItem(WATCH_KEY) || '[]'));
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function safeUrl(url) { return /^https?:\/\//.test(url || '') ? url : ''; }
+function km(a, b) {  // haversine
+  const R = 6371, t = x => x * Math.PI / 180, dLat = t(b[0]-a[0]), dLon = t(b[1]-a[1]);
+  const h = Math.sin(dLat/2)**2 + Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function historyHtml(events) {
+  if (!events.length) return '';
+  const items = events.slice(0, 5).map(e => {
+    const when = esc(e.date) + (e.time ? ' ' + esc(e.time) : '') + (e.cause === 'drainage' ? ' (drainage)' : '');
+    const url = safeUrl(e.source_url);
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${when}</a>` : when}</li>`;
+  }).join('');
+  const more = events.length > 5 ? `<div class="small">+ ${events.length - 5} earlier</div>` : '';
+  return `<div class="small"><b>Flooded on:</b><ul class="hist">${items}</ul>${more}</div>`;
+}
+
+function thresholdHtml(u) {
+  const t = u.thresholds || {};
+  const src = u.threshold_source === 'calibrated' ? 'calibrated for this spot' : `city default, ${esc((u.threshold_source||'').replace(/^default \(|\)$/g,''))} spot`;
+  return `<div class="small">Red at ${t.red_1h} mm in 1 h or ${t.red_3h} mm in 3 h; amber at ${t.amber_1h} mm in 1 h <i>(${src})</i></div>`;
+}
+
+function popupHtml(u) {
+  const kind = u.type === 'railway' ? 'Railway underbridge' : 'Road underpass';
+  const hist = u.history + (u.known_for ? ': ' + u.known_for : '');
+  const r = v => v == null ? '–' : v;
+  const dir = `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lon}`;
+  return `<b>${esc(u.name)}</b> <button class="star ${watch.has(u.id)?'on':''}" title="Watch this underpass" onclick="toggleStar('${esc(u.id)}')">★</button><br>
+    <span class="pill ${u.level}">${u.level}</span>
+    <div class="small">${u.reasons.map(esc).join('<br>')}</div>
+    <div class="small"><b>Rain:</b> ${r(u.rain_1h)} mm last 1 h · ${r(u.rain_3h)} mm last 3 h · ${r(u.forecast_1h)} mm next 1 h</div>
+    ${thresholdHtml(u)}
+    <div class="small">${esc(kind)} · ${esc(hist)}</div>
+    ${historyHtml(u.flood_history || [])}
+    <div class="btns"><button onclick="report('${esc(u.id)}','flooded')">🌊 It's flooded</button>
+    <button onclick="report('${esc(u.id)}','clear')">✅ Looks clear</button>
+    <a href="${dir}" target="_blank" rel="noopener noreferrer">🧭 Directions</a></div>`;
+}
+
+function visible(u) {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  if (q && !u.name.toLowerCase().includes(q) && !(u.osm_name||'').toLowerCase().includes(q)) return false;
+  if (document.getElementById('f-alert').checked && u.level === 'green') return false;
+  const type = document.getElementById('f-type').value;
+  if (type && u.type !== type) return false;
+  if (document.getElementById('f-hist').checked && !(u.flood_history||[]).length) return false;
+  if (document.getElementById('f-star').checked && !watch.has(u.id)) return false;
+  return true;
+}
+
+function render() {
+  const shown = DATA.filter(visible);
+  const ids = new Set(shown.map(u => u.id));
+  const add = [], remove = [];
+  for (const u of DATA) {
+    const m = markers[u.id];
+    if (ids.has(u.id) && !cluster.hasLayer(m)) add.push(m);
+    if (!ids.has(u.id) && cluster.hasLayer(m)) remove.push(m);
+  }
+  cluster.removeLayers(remove); cluster.addLayers(add);
+  cluster.refreshClusters();
+  document.body.dataset.markers = cluster.getLayers().length;   // for automated checks
+
+  if (me) shown.forEach(u => u._km = km(me, [u.lat, u.lon]));
+  shown.sort(me ? (a, b) => a._km - b._km
+                : (a, b) => ORDER[a.level]-ORDER[b.level] || (b.rain_1h||0)-(a.rain_1h||0) || a.name.localeCompare(b.name));
+  const red = shown.filter(u => u.level === 'red').length, amber = shown.filter(u => u.level === 'amber').length;
+  document.getElementById('count').textContent =
+    `${shown.length} of ${DATA.length} underpasses · ${red} red · ${amber} amber` + (me ? ' · nearest first' : '');
+  const rows = document.getElementById('rows'); rows.innerHTML = '';
+  for (const u of shown.slice(0, 300)) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<span class="pill ${u.level}">${u.level}</span><b>${esc(u.name)}</b>${watch.has(u.id) ? ' <span style="color:#f5a623">★</span>' : ''}
+      <div class="small">${me ? u._km.toFixed(1) + ' km · ' : ''}${esc(u.reasons[0] || (u.type === 'railway' ? 'Railway underbridge' : 'Road underpass'))}</div>`;
+    row.onclick = () => focusOn(u.id);
+    rows.appendChild(row);
+  }
+}
+
+function focusOn(id) {
+  const m = markers[id];
+  if (window.innerWidth <= 760) setSheet('collapsed');
+  cluster.zoomToShowLayer(m, () => m.openPopup());
+}
+
+function makeIcon(level) {
+  const s = level === 'red' ? 22 : 16;
+  return L.divIcon({ html: `<div class="dot ${level}" style="background:${COLORS[level]}"></div>`, className: '', iconSize: [s, s] });
+}
+
+async function load() {
+  let data;
+  try { data = await (await fetch('/api/status')).json(); }
+  catch { document.getElementById('meta').textContent = 'Could not reach the server; retrying…'; return; }
+  const t = new Date(data.updated_at).toLocaleTimeString();
+  document.getElementById('meta').textContent = `Updated ${t} · rain: ${data.rain_source}`;
+  const banner = document.getElementById('banner');
+  if (data.rain_error) { banner.style.display='block'; banner.textContent = 'Rain data unavailable right now; showing citizen reports only.'; }
+  else if (/DEMO/.test(data.rain_source)) { banner.style.display='block'; banner.textContent = 'Demo mode: the rain shown is simulated, not real.'; }
+  else banner.style.display='none';
+
+  DATA = data.underpasses;
+  for (const u of DATA) {
+    const m = markers[u.id];
+    if (m) {
+      if (m.options.level !== u.level) { m.options.level = u.level; m.setIcon(makeIcon(u.level)); m.setZIndexOffset(u.level === 'red' ? 1000 : 0); }
+      m.setPopupContent(popupHtml(u));
+    } else {
+      markers[u.id] = L.marker([u.lat, u.lon], { icon: makeIcon(u.level), level: u.level, title: u.name,
+                                                  zIndexOffset: u.level === 'red' ? 1000 : 0 }).bindPopup(popupHtml(u));
+    }
+  }
+  render();
+  notifyWatched();
+  const want = decodeURIComponent((location.hash.match(/^#u=(.+)$/) || [])[1] || '');
+  if (want && markers[want] && !load.opened) { load.opened = true; focusOn(want); }   // shareable link: #u=<id>
+}
+
+// ---- watchlist ----
+function saveWatch() { localStorage.setItem(WATCH_KEY, JSON.stringify([...watch])); }
+function toggleStar(id) {
+  const first = watch.size === 0;
+  if (watch.has(id)) watch.delete(id); else watch.add(id);
+  saveWatch();
+  // Ask for notification permission only when the first underpass is starred.
+  if (first && watch.size === 1 && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  const u = DATA.find(x => x.id === id);
+  if (u) markers[id].setPopupContent(popupHtml(u));
+  render();
+}
+function notifyWatched() {
+  const prev = JSON.parse(localStorage.getItem(LEVELS_KEY) || '{}'), now = {};
+  for (const u of DATA) {
+    if (!watch.has(u.id)) continue;
+    now[u.id] = u.level;
+    const before = prev[u.id];
+    if (before && ORDER[u.level] < ORDER[before] && u.level !== 'green'
+        && 'Notification' in window && Notification.permission === 'granted') {
+      const n = new Notification(`${u.name}: ${u.level.toUpperCase()}`,
+        { body: u.reasons[0] || 'Level raised', tag: 'uw-' + u.id });
+      n.onclick = () => { window.focus(); focusOn(u.id); };
+    }
+  }
+  localStorage.setItem(LEVELS_KEY, JSON.stringify(now));
+}
+
+// ---- near me ----
+document.getElementById('near').onclick = () => {
+  if (!navigator.geolocation) { alert('Location is not available in this browser.'); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    me = [p.coords.latitude, p.coords.longitude];
+    if (meMarker) meMarker.setLatLng(me);
+    else meMarker = L.circleMarker(me, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map).bindTooltip('You');
+    map.setView(me, 14);
+    render();
+    if (window.innerWidth <= 760) setSheet('');
+  }, () => alert('Could not get your location.'), { enableHighAccuracy: true, timeout: 10000 });
+};
+
+// ---- phone bottom sheet ----
+const sheet = document.getElementById('list');
+function setSheet(state) { sheet.classList.remove('collapsed', 'expanded'); if (state) sheet.classList.add(state); }
+document.getElementById('sheet-handle').onclick = () =>
+  setSheet(sheet.classList.contains('collapsed') ? '' : sheet.classList.contains('expanded') ? 'collapsed' : 'expanded');
+document.getElementById('count').onclick = () => { if (window.innerWidth <= 760 && sheet.classList.contains('collapsed')) setSheet(''); };
+
+['q', 'f-alert', 'f-type', 'f-hist', 'f-star'].forEach(id =>
+  document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', render));
+
+async function report(id, status) {
+  const res = await fetch('/api/reports', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ underpass_id:id, status }) });
+  if (res.status === 201) { alert('Thanks, report recorded.'); load(); }
+  else { const e = await res.json().catch(()=>({})); alert(e.detail || 'Could not record report'); }
+}
+
+load(); setInterval(load, 120000);
+</script>
+</body>
+</html>
